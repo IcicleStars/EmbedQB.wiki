@@ -8,7 +8,7 @@ Developed at the **University of California, Merced** for the course **CSE 157: 
 
 ## Navigation
 
-* **[Hardware & Wearable Setup](Hardware-Setup.md)**: Microcontroller specifications, LSM6DS3 IMU configuration, mounting orientation, and serial/BLE telemetry.
+* **[Hardware Setup](https://github.com/IcicleStars/EmbedQB/wiki/Hardware-Setup)**: Microcontroller specifications, LSM6DS3 IMU configuration, mounting orientation, and serial/BLE telemetry.
 * **[Edge DSP & Firmware Pipeline](Edge-DSP-and-Firmware.md)**: 416 Hz real-time acquisition, 2nd-order 12 Hz Butterworth low-pass filtering, and $O(1)$ sliding window event segmentation.
 * **[Feature Extraction & Machine Learning](ML-Pipeline-and-Dashboard.md)**: Kinematic feature definitions, Random Forest classification, and the live Flask web dashboard.
 * **[System Evaluation & Benchmarks](System-Evaluation.md)**: Dataset composition, spectral analysis (FFT/STFT), threshold sweeps, and classifier comparisons.
