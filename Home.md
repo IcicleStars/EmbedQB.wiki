@@ -1,21 +1,26 @@
-# Welcome to the EmbedQB Wiki
+# Welcome!
 
-**EmbedQB** is a low-power, low-latency, wearable IoT kinematics platform designed to provide real-time mechanical feedback to solo quarterbacks and throwing athletes.
+**EmbedQB** is a wearable Internet of Things (IoT) sensing system designed to deliver real-time, immediate biomechanical feedback on an athlete's football throwing form during solo practice.
+
+Developed at the **University of California, Merced** for the course **CSE 157: Signal Processing for Internet of Things (IoT)** taught by Professor Shijia Pan and PhD Student Dong Li. Developed by **Reykjavik Salvador**, **Mehar Saini**, and **Pavan Sanagana**, EmbedQB aims to eliminate the cost barriers of professional motion capture and the delayed feedback loops of solo video review by using a compact, hip-mounted inertial measurement unit (IMU) paired with edge digital signal processing (DSP) and host-side machine learning.
 
 ---
 
-## 1. Problem Statement
-Amateur and prospective athletes training solo lack affordable, quantifiable, and real-time biomechanical feedback to identify errors in their mechanics. Current workflows require recording practice sessions and performing retrospective video reviews or investing in prohibitive commercial systems. This introduces significant evaluation latency, prevents real-time mechanical adjustments during drills, and allows improper throwing habits to become ingrained—elevating the risk of repetitive-strain injuries.
+## Navigation
 
-## 2. Core Solution
-EmbedQB utilizes the onboard 6-axis IMU of the Seeed Studio XIAO MG24 Sense to capture linear acceleration and angular velocity directly from the throwing arm. Signals are processed locally on-device to deliver immediate correction cues without offloaded compute lag.
+* **[Hardware & Wearable Setup](Hardware-Setup.md)**: Microcontroller specifications, LSM6DS3 IMU configuration, mounting orientation, and serial/BLE telemetry.
+* **[Edge DSP & Firmware Pipeline](Edge-DSP-and-Firmware.md)**: 416 Hz real-time acquisition, 2nd-order 12 Hz Butterworth low-pass filtering, and $O(1)$ sliding window event segmentation.
+* **[Feature Extraction & Machine Learning](ML-Pipeline-and-Dashboard.md)**: Kinematic feature definitions, Random Forest classification, and the live Flask web dashboard.
+* **[System Evaluation & Benchmarks](System-Evaluation.md)**: Dataset composition, spectral analysis (FFT/STFT), threshold sweeps, and classifier comparisons.
 
-## 3. Engineering Objectives & Success Metrics
-* **High-Fidelity Event Capture:** Sustained sampling rate of $\ge 400\text{ Hz}$ during rapid impulse windows with zero dropped sample buffers.
-* **Low-Latency Noise Filtering:** Attenuation of high-frequency skin/strap vibrations using an on-device Exponentially Weighted Moving Average (EWMA, $\alpha \approx 0.4\text{-}0.6$) while preserving dynamic acceleration peaks.
-* **Real-Time Mechanical Feedback:** End-to-end alert latency under $500\text{ ms}$ from throwing release to feedback actuation.
+---
 
-## 4. Team Roles & Responsibilities
-* **Mehar Saini:** Hardware Integration & Wearable Design — Sensor casing, elastic forearm mounting, and physical coupling stability.
-* **Reykjavik Salvador:** Embedded Firmware & Digital Signal Processing — Onboard IMU configuration, state machine burst sampling, EWMA digital filtering, and timing optimization.
-* **Pavan Sanagana:** Data Analysis & System Validation — Throwing test execution, data verification, threshold tuning, and kinematic metric evaluation.
+## System Pipeline Overview
+
+EmbedQB splits computation between an edge microcontroller (`src.ino`) and a host web application:
+
+1. **Motion Sensing (Edge):** Samples 3-axis linear acceleration ($\pm 16\text{ g}$) and 3-axis angular velocity ($\pm 2000\text{ dps}$) at $416\text{ Hz}$.
+2. **Signal Conditioning (Edge):** Applies a Direct Form II Transposed 2nd-order Butterworth low-pass filter ($f_c = 12\text{ Hz}$) across all six axes.
+3. **Event Detection (Edge):** Tracks windowed acceleration energy across a 20-sample ($48\text{ ms}$) circular buffer in $O(1)$ time, flagging candidate throws when $E[k] > 25.0$ with a $350\text{ ms}$ cooldown.
+4. **Feature Extraction (Host):** Computes six biomechanical features per segmented event window.
+5. **Form Classification & Coaching (Host):** Classifies each throw as `good_form`, `bad_form`, or `idle` using a balanced Random Forest model and streams real-time cues to the Flask UI.
